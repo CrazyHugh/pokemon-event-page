@@ -201,10 +201,11 @@ body {
 
 .card img {
   width: 100%;
+  aspect-ratio: 3 / 4;
   border-radius: 8px;
   display: block;
-  max-height: 260px;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   background: #fff;
 }
 
@@ -412,13 +413,13 @@ body {
     </article>
 
     <article class="section gallery-wrap" style="--accent:#e091b4;--section-bg:#ffe8f4;">
-      <h2>展览厅</h2>
-      <p class="hint">每次上传 1 张图片 + 1 条描述（最多8字），每人最多上传 2 条。</p>
+      <h2>宝可梦草场地</h2>
+      <p class="hint">你可以选择一张图片编辑文字并上传～</p>
       <p class="sync-status" id="syncStatus">同步状态：本地模式（不同设备之间不可见）</p>
       <input type="file" id="uploadImage" accept="image/*,image/heic,image/heif" />
       <textarea id="uploadDesc" maxlength="8" rows="2" placeholder="输入描述（最多8字）"></textarea>
       <div class="btn-row">
-        <button class="btn" onclick="uploadEntry()">上传到展览厅</button>
+        <button class="btn" onclick="uploadEntry()">上传到草场地</button>
       </div>
       <div class="gallery" id="gallery"></div>
     </article>
@@ -521,10 +522,10 @@ async function initSupabase() {
   useCloudGallery = true;
   const hint = document.querySelector(".hint");
   if (hint) {
-    hint.textContent = "每次上传 1 张图片 + 1 条描述（最多8字），每人最多上传 2 条；当前为云端共享模式。";
+    hint.textContent = "你可以选择一张图片编辑文字（不超过8字）并上传～";
   }
   if (status) {
-    status.textContent = "同步状态：云端共享模式（不同设备可见）";
+    status.textContent = "快跟其他人一起分享你的喜悦吧！";
   }
 }
 

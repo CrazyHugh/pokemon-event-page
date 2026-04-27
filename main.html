@@ -219,6 +219,26 @@ body {
   line-height: 1.4;
 }
 
+.card .card-actions {
+  margin-top: 8px;
+  text-align: right;
+}
+
+.delete-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #e05571;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  filter: brightness(1.05);
+}
+
 #checkinPage {
   display: none;
 }
@@ -431,14 +451,18 @@ const inviteCodes = ["MINT-5827", "PIKA-9140", "STAR-3602"];
 const inviteStorageKey = "pokemon_invited";
 const galleryStorageKey = "pokemon_gallery_entries_v2";
 const cloudUploadCountKey = "pokemon_cloud_upload_count_v1";
+const userIdStorageKey = "pokemon_user_id_v1";
+const cloudOwnedEntriesKey = "pokemon_cloud_owned_entries_v1";
 
 const DEFAULT_SUPABASE_BUCKET = "gallery-images";
 const DEFAULT_SUPABASE_TABLE = "gallery_entries";
+const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
 
 let supabaseClient = null;
 let useCloudGallery = false;
 let cloudBucket = DEFAULT_SUPABASE_BUCKET;
 let cloudTable = DEFAULT_SUPABASE_TABLE;
+let currentUserId = "";
 
 function checkInvite() {
   const input = document.getElementById("inviteInput");
@@ -504,6 +528,61 @@ function increaseCloudUploadCount() {
   localStorage.setItem(cloudUploadCountKey, String(next));
 }
 
+function createEntryId() {
+  return "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+}
+
+function ensureUserId() {
+  const existing = localStorage.getItem(userIdStorageKey);
+  if (existing) {
+    currentUserId = existing;
+    return;
+  }
+
+  const id = "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+  localStorage.setItem(userIdStorageKey, id);
+  currentUserId = id;
+}
+
+function getCloudOwnedEntries() {
+  try {
+    const raw = localStorage.getItem(cloudOwnedEntriesKey);
+    return raw ? JSON.parse(raw) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function setCloudOwnedEntries(entries) {
+  localStorage.setItem(cloudOwnedEntriesKey, JSON.stringify(entries));
+}
+
+function addCloudOwnedEntry(entry) {
+  const entries = getCloudOwnedEntries();
+  entries.push(entry);
+  setCloudOwnedEntries(entries);
+}
+
+function removeCloudOwnedEntryById(id) {
+  const entries = getCloudOwnedEntries().filter(function (item) {
+    return item.id !== id;
+  });
+  setCloudOwnedEntries(entries);
+}
+
+function isSupportedImageFile(file) {
+  if (!file) {
+    return false;
+  }
+
+  if (file.type && file.type.startsWith("image/")) {
+    return true;
+  }
+
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  return ["jpg", "jpeg", "png", "webp", "heic", "heif"].includes(ext);
+}
+
 function goCheckin() {
   document.getElementById("mainPage").style.display = "none";
   document.getElementById("checkinPage").style.display = "block";
@@ -534,9 +613,25 @@ function getGallery() {
   }
 }
 
+function getOwnLocalEntries(entries) {
+  return entries.filter(function (item) {
+    return item.ownerId === currentUserId;
+  });
+}
+
+function syncCloudOwnedEntriesWithServer(serverEntries) {
+  const serverIds = new Set(serverEntries.map(function (item) { return item.id; }));
+  const synced = getCloudOwnedEntries().filter(function (item) {
+    return serverIds.has(item.id);
+  });
+  setCloudOwnedEntries(synced);
+  return synced;
+}
+
 async function renderGallery() {
   const gallery = document.getElementById("gallery");
   let entries = getGallery();
+  let ownedCloudMap = new Map();
 
   if (useCloudGallery) {
     const { data, error } = await supabaseClient
@@ -548,10 +643,16 @@ async function renderGallery() {
     if (!error && data) {
       entries = data.map(function (item) {
         return {
+          id: item.id,
           image: item.image_url,
           desc: item.desc
         };
       });
+
+      const syncedOwned = syncCloudOwnedEntriesWithServer(entries);
+      ownedCloudMap = new Map(syncedOwned.map(function (item) {
+        return [item.id, item];
+      }));
     }
   }
 
@@ -560,11 +661,68 @@ async function renderGallery() {
   entries.forEach(function (item) {
     const card = document.createElement("div");
     card.className = "card";
+    const isOwnLocal = !useCloudGallery && item.ownerId === currentUserId;
+    const isOwnCloud = useCloudGallery && ownedCloudMap.has(item.id);
+    const canDelete = isOwnLocal || isOwnCloud;
+
     card.innerHTML =
       '<img src="' + item.image + '" alt="用户上传图片" />' +
-      '<div class="desc">' + item.desc + "</div>";
+      '<div class="desc">' + item.desc + "</div>" +
+      (canDelete ? '<div class="card-actions"><button class="delete-btn" data-entry-id="' + (item.id || "") + '">删除</button></div>' : "");
     gallery.appendChild(card);
+
+    if (canDelete) {
+      const btn = card.querySelector(".delete-btn");
+      btn.addEventListener("click", function () {
+        deleteEntry(item);
+      });
+    }
   });
+}
+
+async function deleteEntry(item) {
+  if (!window.confirm("确认删除这张图片吗？")) {
+    return;
+  }
+
+  if (useCloudGallery) {
+    const owned = getCloudOwnedEntries().find(function (entry) {
+      return entry.id === item.id;
+    });
+
+    if (!owned) {
+      alert("只能删除你自己上传的图片。");
+      return;
+    }
+
+    const deleteRow = await supabaseClient
+      .from(cloudTable)
+      .delete()
+      .eq("id", item.id);
+
+    if (deleteRow.error) {
+      alert("删除失败：" + (deleteRow.error.message || "请检查数据表删除策略。"));
+      return;
+    }
+
+    if (owned.path) {
+      await supabaseClient.storage.from(cloudBucket).remove([owned.path]);
+    }
+
+    removeCloudOwnedEntryById(item.id);
+    await renderGallery();
+    return;
+  }
+
+  const entries = getGallery();
+  const nextEntries = entries.filter(function (entry) {
+    if (item.id) {
+      return entry.id !== item.id;
+    }
+    return !(entry.image === item.image && entry.desc === item.desc && entry.ownerId === currentUserId);
+  });
+  saveGallery(nextEntries);
+  await renderGallery();
 }
 
 async function uploadEntry() {
@@ -579,8 +737,13 @@ async function uploadEntry() {
     return;
   }
 
-  if (!file.type.startsWith("image/")) {
+  if (!isSupportedImageFile(file)) {
     alert("仅支持图片格式文件。");
+    return;
+  }
+
+  if (file.size > MAX_UPLOAD_SIZE) {
+    alert("图片大小不能超过 5MB，请压缩后再上传。");
     return;
   }
 
@@ -589,13 +752,13 @@ async function uploadEntry() {
     return;
   }
 
-  if (!useCloudGallery && entries.length >= 2) {
+  if (!useCloudGallery && getOwnLocalEntries(entries).length >= 2) {
     alert("每人最多上传2张图片。");
     return;
   }
 
-  if (useCloudGallery && getCloudUploadCount() >= 2) {
-    alert("当前设备最多上传2张图片。");
+  if (useCloudGallery && getCloudOwnedEntries().length >= 2) {
+    alert("你当前最多同时保留2张图片，请先删除后再上传。");
     return;
   }
 
@@ -609,7 +772,7 @@ async function uploadEntry() {
       .upload(uploadPath, file, { upsert: false });
 
     if (uploadResult.error) {
-      alert("上传失败，请检查 Supabase 存储桶配置。");
+      alert("上传失败：" + (uploadResult.error.message || "请检查 Supabase 存储桶与权限配置。"));
       return;
     }
 
@@ -620,11 +783,29 @@ async function uploadEntry() {
     const imageUrl = publicUrlResult.data.publicUrl;
     const insertResult = await supabaseClient
       .from(cloudTable)
-      .insert({ image_url: imageUrl, desc: desc });
+      .insert({ image_url: imageUrl, desc: desc })
+      .select("id")
+      .single();
 
     if (insertResult.error) {
-      alert("上传成功，但写入展览厅失败，请检查数据表字段。");
+      alert("上传成功，但写入展览厅失败：" + (insertResult.error.message || "请检查数据表字段与 RLS 策略。"));
       return;
+    }
+
+    const inserted = insertResult.data;
+    if (inserted && inserted.id) {
+      addCloudOwnedEntry({ id: inserted.id, path: uploadPath });
+    } else {
+      const refetch = await supabaseClient
+        .from(cloudTable)
+        .select("id")
+        .eq("image_url", imageUrl)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (refetch.data && refetch.data.id) {
+        addCloudOwnedEntry({ id: refetch.data.id, path: uploadPath });
+      }
     }
 
     increaseCloudUploadCount();
@@ -636,7 +817,7 @@ async function uploadEntry() {
 
   const reader = new FileReader();
   reader.onload = function (event) {
-    entries.push({ image: event.target.result, desc: desc });
+    entries.push({ id: createEntryId(), image: event.target.result, desc: desc, ownerId: currentUserId });
     saveGallery(entries);
     renderGallery();
     input.value = "";
@@ -646,6 +827,7 @@ async function uploadEntry() {
 }
 
 async function bootstrapGallery() {
+  ensureUserId();
   await initSupabase();
   await renderGallery();
 }

@@ -18,6 +18,7 @@ alter table public.gallery_entries enable row level security;
 -- Recreate policies to make this script idempotent
 drop policy if exists "gallery_select_anon" on public.gallery_entries;
 drop policy if exists "gallery_insert_anon" on public.gallery_entries;
+drop policy if exists "gallery_delete_anon" on public.gallery_entries;
 
 -- Anyone can read gallery entries
 create policy "gallery_select_anon"
@@ -35,6 +36,13 @@ create policy "gallery_insert_anon"
     length("desc") between 1 and 8
     and image_url is not null
   );
+
+-- Allow delete (paired with front-end that only shows delete for user's own uploads)
+create policy "gallery_delete_anon"
+  on public.gallery_entries
+  for delete
+  to anon, authenticated
+  using (true);
 
 -- 3) Public storage bucket for uploaded images
 insert into storage.buckets (
@@ -58,6 +66,7 @@ alter table storage.objects enable row level security;
 
 drop policy if exists "gallery_bucket_read" on storage.objects;
 drop policy if exists "gallery_bucket_insert" on storage.objects;
+drop policy if exists "gallery_bucket_delete" on storage.objects;
 
 create policy "gallery_bucket_read"
   on storage.objects
@@ -70,3 +79,9 @@ create policy "gallery_bucket_insert"
   for insert
   to anon, authenticated
   with check (bucket_id = 'gallery-images');
+
+create policy "gallery_bucket_delete"
+  on storage.objects
+  for delete
+  to anon, authenticated
+  using (bucket_id = 'gallery-images');

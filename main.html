@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>宝可梦花径漫游</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-a: #fff7dc;
+  --bg-b: #ffd4d9;
+  --ink: #2a2530;
+  --soft-shadow: 0 12px 30px rgba(42, 37, 48, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans SC", "PingFang SC", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 500px at 8% -8%, #ffeaa3 0%, transparent 60%),
+    radial-gradient(1000px 420px at 100% 0%, #ffc4cf 0%, transparent 65%),
+    linear-gradient(180deg, var(--bg-a) 0%, #ffeef2 48%, var(--bg-b) 100%);
+}
+
+.app {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 22px 14px 42px;
+}
+
+.headline {
+  margin: 8px 2px 16px;
+  text-align: center;
+}
+
+.headline h1 {
+  margin: 0;
+  font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+  font-size: clamp(30px, 5.7vw, 52px);
+  letter-spacing: 1px;
+}
+
+.headline p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.flow {
+  display: grid;
+  gap: 16px;
+}
+
+.section {
+  --accent: #ff9db2;
+  --section-bg: #ffeef2;
+  background: var(--section-bg);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: var(--soft-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  animation: riseIn 0.5s ease both;
+}
+
+.section:nth-child(2) { animation-delay: 0.07s; }
+.section:nth-child(3) { animation-delay: 0.14s; }
+.section:nth-child(4) { animation-delay: 0.21s; }
+.section:nth-child(5) { animation-delay: 0.28s; }
+.section:nth-child(6) { animation-delay: 0.35s; }
+.section:nth-child(7) { animation-delay: 0.42s; }
+.section:nth-child(8) { animation-delay: 0.49s; }
+
+.section h2 {
+  margin: 0 0 8px;
+  font-size: 23px;
+}
+
+.section p {
+  margin: 6px 0;
+  line-height: 1.55;
+}
+
+.cover {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  border: 5px solid var(--accent);
+  max-height: 640px;
+  height: auto;
+  object-fit: contain;
+  background: #fff;
+}
+
+.meta {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.required {
+  color: #7a2f00;
+  background: #ffe6c6;
+}
+
+.free {
+  color: #0f5d4d;
+  background: #d1f6ee;
+}
+
+.tips {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+
+.tips li {
+  margin-bottom: 5px;
+}
+
+.btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 14px;
+  padding: 14px 24px;
+  min-width: 240px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #ff7798 0%, #ff5f72 100%);
+  box-shadow: 0 8px 18px rgba(255, 95, 114, 0.26);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.btn-row {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.gallery-wrap {
+  margin-top: 4px;
+}
+
+.hint {
+  margin: 0 0 10px;
+  color: #5f5767;
+  font-size: 14px;
+}
+
+.sync-status {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #3c3650;
+  background: #fff7cf;
+  border: 1px solid #f5df91;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+#uploadImage,
+#uploadDesc {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed #e19fb4;
+  background: #fff;
+}
+
+#uploadDesc {
+  margin-top: 10px;
+  border-style: solid;
+  resize: none;
+}
+
+.gallery {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  border: 2px solid #f6a4bc;
+}
+
+.card img {
+  width: 100%;
+  border-radius: 8px;
+  display: block;
+  max-height: 260px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.card .desc {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #f1dce6;
+  background: #fff8fc;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#checkinPage {
+  display: none;
+}
+
+.checkin-panel {
+  background: #fff8e7;
+  border: 1px solid #ffdf9f;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.checkin-buttons {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 10px;
+}
+
+.map-btn {
+  background: linear-gradient(135deg, #46bc93 0%, #35a983 100%);
+  box-shadow: 0 8px 18px rgba(53, 169, 131, 0.26);
+}
+
+.secondary {
+  background: linear-gradient(135deg, #6e86d7 0%, #5772c9 100%);
+  box-shadow: 0 8px 18px rgba(87, 114, 201, 0.26);
+}
+
+#inviteModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(21, 14, 25, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9;
+}
+
+.modal-box {
+  width: min(92vw, 360px);
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-box h3 {
+  margin: 0 0 8px;
+}
+
+.modal-box p {
+  margin: 0 0 12px;
+  color: #5e5468;
+  font-size: 14px;
+}
+
+.modal-box input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #cfc4d6;
+  margin-bottom: 10px;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 680px) {
+  .app {
+    padding: 16px 10px 28px;
+  }
+
+  .section {
+    border-radius: 18px;
+    padding: 12px;
+  }
+
+  .cover {
+    border-width: 4px;
+  }
+
+  .btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+<div id="inviteModal">
+  <div class="modal-box">
+    <h3>请输入邀请码</h3>
+    <p>仅首次访问校验一次，后续将自动进入页面。</p>
+    <input id="inviteInput" placeholder="输入邀请码" />
+    <button class="btn" onclick="checkInvite()">进入活动页</button>
+  </div>
+</div>
+
+<main class="app" id="mainPage">
+  <header class="headline">
+    <h1>宝可梦花径漫游</h1>
+    <p>一页流活动导览 · 从上到下滑动查看</p>
+  </header>
+
+  <section class="flow">
+    <article class="section" style="--accent:#ff8ca3;--section-bg:#ffe4eb;">
+      <h2>主任务-打卡集章</h2>
+      <img class="cover" src="打卡.jpg" alt="打卡活动图" />
+      <p>主会场 + 城市漫游集章，按路线逐点打卡，完成后可兑换奖励！</p>
+      <ul class="tips">
+        <li>推荐路线：龙之梦道馆 - 江苏路6号口 - 上海荟聚LG1 - 西郊百联1楼中庭</li>
+        <li>上海荟聚点位可定位迪卡侬，盖章点在其旁边</li>
+        <li>集齐场内5章可兑透卡<br>集齐全部印章可兑金属徽章</li>
+      </ul>
+      <span class="meta free">无需预约</span>
+      <div class="btn-row">
+        <button class="btn" onclick="goCheckin()">我要打卡</button>
+      </div>
+    </article>
+
+    <article class="section" style="--accent:#ff9f74;--section-bg:#ffefdd;">
+      <h2>贺卡</h2>
+      <img class="cover" src="贺卡.png" alt="贺卡活动图" />
+      <p>进场请先领取材料包，再按引导完成手作贺卡。</p>
+      <span class="meta required">需预约</span>
+    </article>
+
+    <article class="section" style="--accent:#8dcf9a;--section-bg:#e9f9ec;">
+      <h2>面塑</h2>
+      <img class="cover" src="面塑.jpg" alt="面塑活动图" />
+      <p>按预约时间签到体验，建议提前 10 分钟候场。</p>
+      <span class="meta required">需预约（按预约时间）</span>
+    </article>
+
+    <article class="section" style="--accent:#7ea8ff;--section-bg:#eaf0ff;">
+      <h2>大头贴</h2>
+      <img class="cover" src="大头贴.jpg" alt="大头贴活动图" />
+      <p>现场拍摄主题大头贴，拍完即可领取成片。</p>
+      <span class="meta free">无需预约</span>
+    </article>
+
+    <article class="section" style="--accent:#a98bff;--section-bg:#f0ebff;">
+      <h2>折纸</h2>
+      <img class="cover" src="折纸.jpg" alt="折纸活动图" />
+      <p>轻体验手作互动，适合现场快进快出参与。</p>
+      <span class="meta free">无需预约</span>
+    </article>
+
+    <article class="section" style="--accent:#5abfc4;--section-bg:#e8fbfc;">
+      <h2>玩偶互动</h2>
+      <img class="cover" src="玩偶互动.png" alt="玩偶互动活动图" />
+      <p>限时互动环节，建议提前到达等待入场。</p>
+      <span class="meta free">无需预约</span>
+    </article>
+
+    <article class="section" style="--accent:#f09156;--section-bg:#fff1e7;">
+      <h2>绘梦工坊</h2>
+      <img class="cover" src="绘梦画坊.jpg" alt="绘梦工坊活动图" />
+      <p>自由创作互动区，现场按动线参与即可。</p>
+      <span class="meta free">无需预约</span>
+    </article>
+
+    <article class="section gallery-wrap" style="--accent:#e091b4;--section-bg:#ffe8f4;">
+      <h2>展览厅</h2>
+      <p class="hint">每次上传 1 张图片 + 1 条描述（最多8字），每人最多上传 2 条。</p>
+      <p class="sync-status" id="syncStatus">同步状态：本地模式（不同设备之间不可见）</p>
+      <input type="file" id="uploadImage" accept="image/*,image/heic,image/heif" />
+      <textarea id="uploadDesc" maxlength="8" rows="2" placeholder="输入描述（最多8字）"></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="uploadEntry()">上传到展览厅</button>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </article>
+  </section>
+</main>
+
+<main class="app" id="checkinPage">
+  <section class="section" style="--accent:#f0aa4e;--section-bg:#fff5e5;">
+    <h2>盖章打卡页面</h2>
+    <p>点击下方地点按钮，将打开 Apple 地图，以当前位置为起点前往目标点。</p>
+
+    <div class="checkin-panel">
+      <img class="cover" src="image1.jpg" alt="打卡路线图1" />
+      <img class="cover" src="image2.jpg" alt="打卡路线图2" style="margin-top:10px;" />
+
+      <div class="checkin-buttons">
+        <button class="btn map-btn" onclick="navigate('龙之梦宝可梦道馆')">龙之梦宝可梦道馆</button>
+        <button class="btn map-btn" onclick="navigate('江苏路地铁站6号口')">江苏路地铁站6号口</button>
+        <button class="btn map-btn" onclick="navigate('上海荟聚LG1迪卡侬')">上海荟聚LG1迪卡侬</button>
+        <button class="btn map-btn" onclick="navigate('西郊百联1楼中庭')">西郊百联1楼中庭</button>
+        <button class="btn secondary" onclick="backToMain()">返回活动总览</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const inviteCodes = ["MINT-5827", "PIKA-9140", "STAR-3602"];
+const inviteStorageKey = "pokemon_invited";
+const galleryStorageKey = "pokemon_gallery_entries_v2";
+const cloudUploadCountKey = "pokemon_cloud_upload_count_v1";
+
+const DEFAULT_SUPABASE_BUCKET = "gallery-images";
+const DEFAULT_SUPABASE_TABLE = "gallery_entries";
+
+let supabaseClient = null;
+let useCloudGallery = false;
+let cloudBucket = DEFAULT_SUPABASE_BUCKET;
+let cloudTable = DEFAULT_SUPABASE_TABLE;
+
+function checkInvite() {
+  const input = document.getElementById("inviteInput");
+  const code = input.value.trim().toUpperCase();
+
+  if (inviteCodes.includes(code)) {
+    localStorage.setItem(inviteStorageKey, code);
+    document.getElementById("inviteModal").style.display = "none";
+  } else {
+    alert("邀请码错误，请重试。");
+  }
+}
+
+if (localStorage.getItem(inviteStorageKey)) {
+  document.getElementById("inviteModal").style.display = "none";
+}
+
+async function loadRuntimeConfig() {
+  try {
+    const response = await fetch("/api/config", { cache: "no-store" });
+    if (!response.ok) {
+      return null;
+    }
+    return await response.json();
+  } catch (error) {
+    return null;
+  }
+}
+
+async function initSupabase() {
+  const status = document.getElementById("syncStatus");
+  const config = await loadRuntimeConfig();
+  const supabaseUrl = config && config.supabaseUrl ? config.supabaseUrl : "";
+  const supabaseAnonKey = config && config.supabaseAnonKey ? config.supabaseAnonKey : "";
+  cloudBucket = config && config.supabaseBucket ? config.supabaseBucket : DEFAULT_SUPABASE_BUCKET;
+  cloudTable = config && config.supabaseTable ? config.supabaseTable : DEFAULT_SUPABASE_TABLE;
+
+  if (!supabaseUrl || !supabaseAnonKey || !window.supabase) {
+    useCloudGallery = false;
+    if (status) {
+      status.textContent = "同步状态：本地模式（不同设备之间不可见）";
+    }
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+  useCloudGallery = true;
+  const hint = document.querySelector(".hint");
+  if (hint) {
+    hint.textContent = "每次上传 1 张图片 + 1 条描述（最多8字），每人最多上传 2 条；当前为云端共享模式。";
+  }
+  if (status) {
+    status.textContent = "同步状态：云端共享模式（不同设备可见）";
+  }
+}
+
+function getCloudUploadCount() {
+  return Number(localStorage.getItem(cloudUploadCountKey) || 0);
+}
+
+function increaseCloudUploadCount() {
+  const next = getCloudUploadCount() + 1;
+  localStorage.setItem(cloudUploadCountKey, String(next));
+}
+
+function goCheckin() {
+  document.getElementById("mainPage").style.display = "none";
+  document.getElementById("checkinPage").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function backToMain() {
+  document.getElementById("mainPage").style.display = "block";
+  document.getElementById("checkinPage").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function navigate(destination) {
+  const url = "https://maps.apple.com/?dirflg=d&daddr=" + encodeURIComponent(destination);
+  window.location.href = url;
+}
+
+function saveGallery(entries) {
+  localStorage.setItem(galleryStorageKey, JSON.stringify(entries));
+}
+
+function getGallery() {
+  try {
+    const raw = localStorage.getItem(galleryStorageKey);
+    return raw ? JSON.parse(raw) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+async function renderGallery() {
+  const gallery = document.getElementById("gallery");
+  let entries = getGallery();
+
+  if (useCloudGallery) {
+    const { data, error } = await supabaseClient
+      .from(cloudTable)
+      .select("id, image_url, desc, created_at")
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (!error && data) {
+      entries = data.map(function (item) {
+        return {
+          image: item.image_url,
+          desc: item.desc
+        };
+      });
+    }
+  }
+
+  gallery.innerHTML = "";
+
+  entries.forEach(function (item) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<img src="' + item.image + '" alt="用户上传图片" />' +
+      '<div class="desc">' + item.desc + "</div>";
+    gallery.appendChild(card);
+  });
+}
+
+async function uploadEntry() {
+  const input = document.getElementById("uploadImage");
+  const descInput = document.getElementById("uploadDesc");
+  const file = input.files && input.files[0];
+  const desc = descInput.value.trim();
+  let entries = getGallery();
+
+  if (!file) {
+    alert("请先选择1张图片。");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("仅支持图片格式文件。");
+    return;
+  }
+
+  if (!desc) {
+    alert("请输入图片描述。");
+    return;
+  }
+
+  if (!useCloudGallery && entries.length >= 2) {
+    alert("每人最多上传2张图片。");
+    return;
+  }
+
+  if (useCloudGallery && getCloudUploadCount() >= 2) {
+    alert("当前设备最多上传2张图片。");
+    return;
+  }
+
+  if (useCloudGallery) {
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    const fileName = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    const uploadPath = "public/" + fileName;
+
+    const uploadResult = await supabaseClient.storage
+      .from(cloudBucket)
+      .upload(uploadPath, file, { upsert: false });
+
+    if (uploadResult.error) {
+      alert("上传失败，请检查 Supabase 存储桶配置。");
+      return;
+    }
+
+    const publicUrlResult = supabaseClient.storage
+      .from(cloudBucket)
+      .getPublicUrl(uploadPath);
+
+    const imageUrl = publicUrlResult.data.publicUrl;
+    const insertResult = await supabaseClient
+      .from(cloudTable)
+      .insert({ image_url: imageUrl, desc: desc });
+
+    if (insertResult.error) {
+      alert("上传成功，但写入展览厅失败，请检查数据表字段。");
+      return;
+    }
+
+    increaseCloudUploadCount();
+    input.value = "";
+    descInput.value = "";
+    await renderGallery();
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (event) {
+    entries.push({ image: event.target.result, desc: desc });
+    saveGallery(entries);
+    renderGallery();
+    input.value = "";
+    descInput.value = "";
+  };
+  reader.readAsDataURL(file);
+}
+
+async function bootstrapGallery() {
+  await initSupabase();
+  await renderGallery();
+}
+
+bootstrapGallery();
+</script>
+</body>
+</html>

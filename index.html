@@ -428,7 +428,7 @@ body {
 <main class="app" id="checkinPage">
   <section class="section" style="--accent:#f0aa4e;--section-bg:#fff5e5;">
     <h2>盖章打卡页面</h2>
-    <p>点击下方地点按钮，将打开 Apple 地图，以当前位置为起点前往目标点。</p>
+    <p>点击下方地点按钮，将打开 Apple 地图，为您导航至目标地点。</p>
 
     <div class="checkin-panel">
       <img class="cover" src="image1.jpg" alt="打卡路线图1" />
@@ -505,6 +505,15 @@ async function initSupabase() {
     if (status) {
       status.textContent = "同步状态：本地模式（不同设备之间不可见）";
     }
+    return;
+  }
+
+  if (supabaseUrl.includes("supabase.com/dashboard")) {
+    useCloudGallery = false;
+    if (status) {
+      status.textContent = "同步状态：配置错误（SUPABASE_URL 不能是 Dashboard 链接）";
+    }
+    alert("Supabase 配置错误：请将 SUPABASE_URL 设置为 https://<project-ref>.supabase.co，而不是 supabase.com/dashboard/... 链接。");
     return;
   }
 
